@@ -20,6 +20,19 @@ public class CategoriesController : ControllerBase
         new() { CategoryId = 5, CategoryName = "Gia vị & Dầu ăn", Description = "Nước mắm, hạt nêm, dầu thực vật" }
     };
     private static int nextId = 6;
+    [HttpGet("admin-dashboard")]
+    [Authorize(Roles = "Admin")]
+    public IActionResult GetAdminDashboard()
+    {
+        return Ok(new { message = "Chào mừng Admin! Bạn có toàn quyền quản trị hệ thống siêu thị mini." });
+    }
+
+    [HttpGet("staff-pos")]
+    [Authorize(Roles = "Admin,Cashier")]
+    public IActionResult GetStaffPos()
+    {
+        return Ok(new { message = "Màn hình POS Thu ngân sẵn sàng phục vụ bán hàng." });
+    }
 
     [HttpGet]
     public IActionResult GetAll()

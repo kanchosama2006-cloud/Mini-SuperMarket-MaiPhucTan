@@ -1,4 +1,5 @@
 ﻿using System.Text.Json;
+using System.Net.Http.Headers;
 
 namespace MiniSupermarket.WinForms;
 
@@ -10,6 +11,13 @@ internal static class ApiClient
         BaseAddress = new Uri("http://localhost:5000/api/"),
         Timeout = TimeSpan.FromSeconds(15)
     };
+
+    internal static void SetToken()
+    {
+        Client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue(
+                "Bearer", SessionManager.JwtToken);
+    }
 
     internal static async Task CheckAsync(HttpResponseMessage response)
     {

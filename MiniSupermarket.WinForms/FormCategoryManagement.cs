@@ -5,7 +5,17 @@ namespace MiniSupermarket.WinForms;
 
 public partial class FormCategoryManagement : Form
 {
-    public FormCategoryManagement() => InitializeComponent();
+    public FormCategoryManagement()
+    {
+        InitializeComponent();
+
+        if (SessionManager.CurrentRole == "Cashier")
+        {
+            btnAdd.Enabled = false;
+            btnUpdate.Enabled = false;
+            btnDelete.Enabled = false;
+        }
+    }
 
     // Mọi thao tác gọi mạng đều đi qua đây để hiện lỗi và ngăn bấm lặp.
     private async Task RunAsync(Func<Task> action)
