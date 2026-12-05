@@ -1,9 +1,11 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using MiniSupermarket.API.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace MiniSupermarket.API.Controllers;
 
 [ApiController]
+[Authorize] // Bắt buộc phải có Token mới gọi được các API trong Controller này
 [Route("api/categories")]
 public class CategoriesController : ControllerBase
 {
