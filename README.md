@@ -1,133 +1,118 @@
-# Mini-SuperMarket-MaiPhucTan
+# Mini-SuperMarket-MaiPhucTan — Buổi 3
 
-**Môn học:** Lập trình Ứng dụng .NET Core  
-**Bài thực hành:** Buổi 1 – Xây dựng Web API và kết nối WinForms  
-**Sinh viên:** Mai Phúc Tân
+Sinh viên: **Mai Phúc Tân**. Chủ đề: **Organic Farm**. Nhánh thực hành: `Buoi3`.
 
-## 1. Mô hình hệ thống
+## Phạm vi
 
-Ứng dụng quản lý siêu thị mini được xây dựng theo mô hình Client – Server, gồm hai project:
+Thay danh sách RAM của Categories và Customers bằng SQL Server qua EF Core Code-First, truy vấn LINQ bất đồng bộ. Giữ nguyên .NET 8, JWT và toàn bộ giao diện WinForms Buổi 2. Product chỉ là thực thể cùng quan hệ khóa ngoại phục vụ bài Buổi 3; chưa có API hoặc màn hình quản lý sản phẩm của buổi tiếp theo.
 
-- **MiniSupermarket.API:** Cung cấp Web API quản lý nhóm hàng và khách hàng.
-- **MiniSupermarket.WinForms:** Giao diện Windows Forms, sử dụng HttpClient để gửi và nhận dữ liệu JSON từ API.
+## Công nghệ và dữ liệu
 
-Dữ liệu được lưu tạm trong bộ nhớ bằng danh sách In-Memory. Khi khởi động lại API, dữ liệu trở về danh sách mẫu ban đầu.
+- ASP.NET Core Web API `net8.0`, Windows Forms `net8.0-windows`.
+- EF Core SqlServer, Tools và Design `8.0.22`.
+- SQL Server: `.\SQLEXPRESS`, database: `MaiPhucTanOrganicFarmDb`, Windows Authentication.
+- Bảng Categories: khóa chính IDENTITY, tên `nvarchar(100)`, mô tả `nvarchar(255)`.
+- Bảng Products: IDENTITY, Barcode `nvarchar(50)`, ProductName `nvarchar(150)`, Price `decimal(18,2)`, StockQuantity, CategoryId. Quan hệ Categories 1–N Products; chặn xóa danh mục đang có sản phẩm.
+- Bảng Customers: IDENTITY, CustomerName `nvarchar(100)`, PhoneNumber `varchar(15)` bắt buộc và duy nhất, Address `nvarchar(200)` tùy chọn, RewardPoints mặc định `0`, MembershipRank `nvarchar(50)` mặc định `Chuẩn`.
 
-## 2. Công nghệ sử dụng
+15 danh mục mẫu: Rau ăn lá hữu cơ; Rau ăn củ hữu cơ; Rau ăn quả hữu cơ; Trái cây hữu cơ; Nấm sạch; Gạo hữu cơ; Ngũ cốc và các loại đậu; Hạt dinh dưỡng; Thịt sạch; Gia cầm và trứng; Thủy hải sản; Sữa và sản phẩm từ sữa; Gia vị hữu cơ; Dầu ăn và mật ong; Đồ uống hữu cơ.
 
-- Ngôn ngữ C#.
-- .NET 8.0.
-- ASP.NET Core Web API và Controllers.
-- Windows Forms.
-- HttpClient và System.Net.Http.Json.
-- LINQ để tìm kiếm dữ liệu.
-- Swagger UI để kiểm thử API.
-- Visual Studio 2022.
+| Khách hàng | Số điện thoại | Hạng | Điểm |
+| --- | --- | --- | ---: |
+| Nguyễn Văn A | 0901122334 | Vàng | 150 |
+| Trần Thị B | 0918877665 | Bạc | 50 |
+| Lê Văn C | 0983344556 | Chuẩn | 10 |
 
-## 3. Cấu trúc và chức năng
+## Migration và cách chạy
 
-```text
-Mini-SuperMarket-MaiPhucTan/
-├── Mini-SuperMarket-MaiPhucTan.sln
-├── MiniSupermarket.API/
-│   ├── Models/
-│   │   ├── Category.cs
-│   │   └── Customer.cs
-│   ├── Controllers/
-│   │   ├── CategoriesController.cs
-│   │   └── CustomersController.cs
-│   ├── Properties/
-│   │   └── launchSettings.json
-│   └── Program.cs
-├── MiniSupermarket.WinForms/
-│   ├── Models/
-│   │   ├── CategoryDto.cs
-│   │   └── CustomerDto.cs
-│   ├── ApiClient.cs
-│   ├── Form1.cs
-│   ├── FormCategoryManagement.cs
-│   ├── FormCategoryManagement.Designer.cs
-│   ├── FormCustomerManagement.cs
-│   ├── FormCustomerManagement.Designer.cs
-│   └── Program.cs
-└── README.md
+Chuỗi kết nối trong `MiniSupermarket.API/appsettings.json`:
+
+```json
+"ConnectionStrings": {
+  "DefaultConnection": "Server=.\\SQLEXPRESS;Database=MaiPhucTanOrganicFarmDb;Trusted_Connection=True;TrustServerCertificate=True;"
+}
 ```
 
-### Quản lý nhóm hàng
+SQL Express phải đang chạy và tài khoản Windows chạy API/migration phải có quyền truy cập database (và tạo database ở lần đầu). Không cần tài khoản SQL `sa`.
 
-- Hiển thị danh sách nhóm hàng.
-- Thêm nhóm hàng.
-- Cập nhật tên và mô tả nhóm hàng.
-- Xóa nhóm hàng có xác nhận.
-- Tìm kiếm theo tên nhóm hàng.
-- Kiểm tra tên nhóm hàng không được để trống.
+Hai migration đã có sẵn trong mã nguồn, chạy đúng thứ tự:
 
-### Quản lý khách hàng
+1. `20261212023849_InitialCreateDatabase`: Categories, Products và 15 danh mục Organic Farm.
+2. `20261212023947_AddCustomersTable`: Customers, giá trị mặc định, unique index điện thoại và 3 khách hàng.
 
-- Hiển thị danh sách khách hàng.
-- Thêm, cập nhật và xóa khách hàng.
-- Tìm kiếm theo tên hoặc số điện thoại.
-- Kiểm tra tên và số điện thoại không được để trống.
-- Kiểm tra số điện thoại trùng.
-- Quản lý địa chỉ, điểm tích lũy và hạng thành viên: Chuẩn, Bạc, Vàng, Bạch Kim.
+Từ thư mục gốc dự án, với .NET 8 SDK trở lên:
 
-## 4. Hướng dẫn chạy và kiểm thử
-
-### Chuẩn bị
-
-Cài .NET 8 SDK và Visual Studio 2022 với hai workload:
-
-- ASP.NET and web development.
-- .NET desktop development.
-
-### Chạy chương trình
-
-1. Mở `Mini-SuperMarket-MaiPhucTan.sln`.
-2. Chọn **Build → Build Solution** để khôi phục các gói và biên dịch.
-3. Đặt **MiniSupermarket.API** làm Startup Project rồi nhấn **F5**.
-4. Xem địa chỉ API tại dòng **Now listening on** trong cửa sổ chạy.
-5. Mở Swagger. Với cấu hình hiện tại, địa chỉ là:
-
-```text
-http://localhost:5000/swagger
+```powershell
+dotnet restore .\Mini-SuperMarket-MaiPhucTan.sln
+dotnet build .\Mini-SuperMarket-MaiPhucTan.sln --configuration Release
 ```
 
-6. Kiểm tra `BaseAddress` trong `MiniSupermarket.WinForms/ApiClient.cs` khớp với cổng API:
+Trong Visual Studio, mở `.sln`, chọn **MiniSupermarket.API** làm Default project của Package Manager Console rồi chạy:
 
-```csharp
-BaseAddress = new Uri("http://localhost:5000/api/"),
+```powershell
+Update-Database
 ```
 
-7. Giữ API đang chạy, nhấp phải **MiniSupermarket.WinForms → Debug → Start New Instance**.
-8. Chọn **Quản lý nhóm hàng** hoặc **Quản lý khách hàng**.
+Hoặc dùng CLI (nếu chưa cài `dotnet-ef`, cài công cụ phiên bản tương ứng):
 
-Nếu API chạy ở cổng khác, thay số cổng trong `BaseAddress` cho phù hợp.
+```powershell
+dotnet tool install --global dotnet-ef --version 8.0.22
+dotnet ef database update --project .\MiniSupermarket.API
+dotnet ef migrations list --project .\MiniSupermarket.API
+dotnet run --project .\MiniSupermarket.API --launch-profile http
+```
 
-### Kiểm thử API bằng Swagger
+Không tạo lại migration đã có khi chỉ cần chạy ứng dụng. Tệp `.slnx` cũng chứa đủ hai project và có thể build bằng SDK hỗ trợ định dạng này; `.sln` dùng được với Visual Studio 2022/.NET 8.
 
-Chọn endpoint, nhấn **Try it out**, nhập dữ liệu và nhấn **Execute**.
+API và Swagger: `http://localhost:5000/swagger`. Địa chỉ WinForms trong `ApiClient.cs` vẫn là `http://localhost:5000/api/`.
 
-Thực hiện cho cả Categories và Customers:
+Giữ API chạy, mở client:
 
-- GET: lấy danh sách và chi tiết theo mã.
-- POST: thêm bản ghi mới.
-- PUT: cập nhật bản ghi.
-- DELETE: xóa bản ghi.
-- GET `/search`: tìm kiếm theo từ khóa.
+```powershell
+dotnet run --project .\MiniSupermarket.WinForms
+```
 
-Kiểm tra thêm khách hàng trùng số điện thoại phải nhận **409 Conflict**; dữ liệu bắt buộc bị trống trả **400 Bad Request**; mã không tồn tại trả **404 Not Found**.
+## JWT và phân quyền
 
-### Kiểm thử giao diện WinForms
+Tài khoản mẫu Buổi 2 được giữ nguyên: `admin / 123456` (Admin), `cashier / 123456` (Cashier). Đăng nhập tại `POST /api/auth/login`, lấy `token`, bấm **Authorize** trong Swagger và nhập JWT.
 
-- Mở form và kiểm tra dữ liệu hiển thị trên bảng.
-- Nhập thông tin rồi nhấn **Thêm**.
-- Chọn một dòng, thay đổi thông tin rồi nhấn **Cập nhật**.
-- Chọn dòng, nhấn **Xóa** và xác nhận.
-- Nhập từ khóa rồi nhấn **Tìm kiếm**.
-- Nhấn **Tải lại** để hiển thị toàn bộ danh sách.
-- Thử thêm khách hàng trùng số điện thoại để kiểm tra thông báo lỗi.
+| Chức năng | Admin | Cashier |
+| --- | --- | --- |
+| Đọc và tìm Categories | Có | Có |
+| Thêm/sửa/xóa Categories | Có | Không; API trả 403, WinForms khóa nút |
+| `categories/admin-dashboard` | Có | Không; 403 |
+| `categories/staff-pos` | Có | Có |
+| CRUD và tìm Customers | Có | Có |
 
-## 5. Tác giả
+Categories và Customers yêu cầu JWT; thiếu hoặc sai token trả 401. Cơ chế phát JWT và tài khoản mẫu trong AuthController không thay đổi. API áp dụng quyền ghi Categories tương ứng với các nút đã khóa cho Cashier trong giao diện Buổi 2.
+
+## Các endpoint
+
+Áp dụng cho cả `/api/categories` và `/api/customers`:
+
+- `GET /`: lấy danh sách từ SQL Server.
+- `GET /{id}`: lấy chi tiết, không có trả 404.
+- `GET /search?keyword=...`: tìm theo tên danh mục; khách hàng tìm theo tên hoặc điện thoại. Từ khóa rỗng trả 400.
+- `POST /`: thêm mới, SQL Server tự sinh ID, trả 201 và Location.
+- `PUT /{id}`: cập nhật, trả 204; không có trả 404.
+- `DELETE /{id}`: xóa, trả 204; không có trả 404.
+
+Dữ liệu bắt buộc trống, vượt độ dài hoặc điểm âm trả 400. Điện thoại khách hàng trùng trả 409; unique index bảo vệ cả khi có yêu cầu đồng thời. Danh mục đang có sản phẩm trả 409 khi xóa.
+
+## Kiểm thử thực tế ngày 12/12/2026
+
+- Build solution Release: **0 lỗi, 0 cảnh báo**, gồm API và WinForms.
+- Chạy migration thành công trên `.\SQLEXPRESS` bằng Windows Authentication. Có đúng hai dòng trong `__EFMigrationsHistory`; model khớp snapshot.
+- **44 kiểm tra tự động đạt** trên API đang chạy và SQL Server thật: dữ liệu mẫu, bảng Products, JWT, đăng nhập sai, quyền Admin/Cashier, CRUD hai phân hệ, IDENTITY, tìm tên tiếng Việt/điện thoại, validation, trùng điện thoại, đối chiếu SQL trực tiếp và tồn tại dữ liệu sau restart API.
+- Kiểm thử trực tiếp các form WinForms gốc bằng tài khoản Admin: tải dữ liệu, thêm, chọn dòng, cập nhật, tìm kiếm, xóa có xác nhận và tải lại đều thành công cho Categories và Customers.
+- Đã tắt cả client và API, mở lại và xác nhận danh mục/khách hàng vừa tạo cùng nội dung cập nhật vẫn còn.
+- Phiên Cashier: form Categories tải được dữ liệu; ba nút Thêm/Cập nhật/Xóa bị vô hiệu hóa. API cũng trả 403 cho ba thao tác ghi.
+- Phiên kiểm thử giao diện dùng một test fixture ngoài repository, gọi dịch vụ đăng nhập sẵn có rồi mở nguyên các form. Không tự động nhập vào hộp đăng nhập; bước bấm đăng nhập trên màn hình FormLogin chưa được kiểm thử trực tiếp.
+- Đã xóa các bản ghi thử nghiệm; giữ lại **15 Categories, 3 Customers, 0 Products**. ID tiếp theo có thể lớn hơn 16/4 vì SQL IDENTITY đã cấp mã cho các bản ghi thử rồi xóa.
+
+Bài thực hành Buổi 3 được thực hiện trên nhánh `Buoi3`; giữ nguyên các nhánh `master` và `Buoi2`.
+
+## Tác giả
 
 **Họ tên sinh viên:** Mai Phúc Tân  Mssv 2124110147
 **Tên solution:** Mini-SuperMarket-MaiPhucTan
