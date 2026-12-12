@@ -110,4 +110,9 @@ Dữ liệu bắt buộc trống, vượt độ dài hoặc điểm âm trả 40
 - Phiên kiểm thử giao diện dùng một test fixture ngoài repository, gọi dịch vụ đăng nhập sẵn có rồi mở nguyên các form. Không tự động nhập vào hộp đăng nhập; bước bấm đăng nhập trên màn hình FormLogin chưa được kiểm thử trực tiếp.
 - Đã xóa các bản ghi thử nghiệm; giữ lại **15 Categories, 3 Customers, 0 Products**. ID tiếp theo có thể lớn hơn 16/4 vì SQL IDENTITY đã cấp mã cho các bản ghi thử rồi xóa.
 
-Không commit hoặc push. Không thay đổi nội dung nhánh `master` và `Buoi2`. Toàn bộ thay đổi đang nằm trong working tree trên `Buoi3`.
+Bài thực hành Buổi 3 được thực hiện trên nhánh `Buoi3`; giữ nguyên các nhánh `master` và `Buoi2`.
+
+## Tác giả
+
+**Họ tên sinh viên:** Mai Phúc Tân  Mssv 2124110147
+**Tên solution:** Mini-SuperMarket-MaiPhucTan
